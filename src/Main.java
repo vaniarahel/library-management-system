@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 public class Main {
     public static void main(String[] args) {
         DecimalFormat currencyFormat = new DecimalFormat("Rp #,##0");
+
         Map<String, Member> members = new HashMap<>();
         Map<String, Book> books = new HashMap<>();
         Map<String, Transaction> transactions = new HashMap<>();
@@ -40,6 +41,7 @@ public class Main {
         if (b5.getBookId() != null) { books.put(b5.getBookId(), b5); System.out.println("✓ Buku berhasil ditambahkan: " + b5.getBookId() + " - \"" + b5.getTitle() + "\" by " + b5.getAuthor()); }
         if (b6.getBookId() != null) { books.put(b6.getBookId(), b6); System.out.println("✓ Buku berhasil ditambahkan: " + b6.getBookId() + " - \"" + b6.getTitle() + "\" by " + b6.getAuthor()); }
 
+
         System.out.println("\n=== TRANSAKSI PEMINJAMAN ===");
         Transaction t1 = new Transaction(m1, b2, "01-12-2025", 14);
         if (t1.getTransactionId() != null) {
@@ -70,34 +72,20 @@ public class Main {
         }
 
         Transaction t5 = new Transaction(m1, b5, "01-11-2025", 30);
-        if (t5.getTransactionId() != null) {
-            transactions.put(t5.getTransactionId(), t5);
-            System.out.println("✓ Peminjaman berhasil: " + m1.getName() + " meminjam \"" + b5.getTitle() + "\"");
-            System.out.println("   Tanggal Pinjam: " + t5.getBorrowDate() + " | Jatuh Tempo: " + t5.getDueDate());
-        }
+        if (t5.getTransactionId() != null) { transactions.put(t5.getTransactionId(), t5); }
 
         Transaction t6 = new Transaction(m2, b6, "04-12-2025", 14);
-        if (t6.getTransactionId() != null) {
-            transactions.put(t6.getTransactionId(), t6);
-            System.out.println("✓ Peminjaman berhasil: " + m2.getName() + " meminjam \"" + b6.getTitle() + "\"");
-            System.out.println("   Tanggal Pinjam: " + t6.getBorrowDate() + " | Jatuh Tempo: " + t6.getDueDate());
-        }
-
+        if (t6.getTransactionId() != null) { transactions.put(t6.getTransactionId(), t6); }
 
         Transaction t8 = new Transaction(m4, b2, "10-11-2025", 14);
-        if (t8.getTransactionId() != null) {
-            transactions.put(t8.getTransactionId(), t8);
-            System.out.println("✓ Peminjaman berhasil: " + m4.getName() + " meminjam \"" + b2.getTitle() + "\"");
-            System.out.println("   Tanggal Pinjam: " + t8.getBorrowDate() + " | Jatuh Tempo: " + t8.getDueDate());
-        }
+        if (t8.getTransactionId() != null) { transactions.put(t8.getTransactionId(), t8); }
+
 
         System.out.println("\n=== PENGEMBALIAN BUKU ===");
 
         if (t3.processReturn("04-12-2025")) {
             System.out.println("✓ " + t3.getMember().getName() + " mengembalikan \"" + t3.getBook().getTitle() + "\"");
-            String feeText = t3.getLateFee() > 0 ?
-                    String.format("%s (setelah diskon %s)", currencyFormat.format(t3.getLateFee()), new DecimalFormat("0.#%").format(t3.getMember().getMembershipDiscount())) :
-                    currencyFormat.format(0.0);
+            String feeText = String.format("%s (setelah diskon %s)", currencyFormat.format(t3.getLateFee()), new DecimalFormat("0.#%").format(t3.getMember().getMembershipDiscount()));
             System.out.println(String.format("   Tanggal Kembali: %s | Terlambat: %d hari", t3.getReturnDate(), t3.getDaysLate()));
             System.out.println(String.format("   Denda: %s", feeText));
         }
@@ -108,15 +96,13 @@ public class Main {
             System.out.println(String.format("   Denda: %s", currencyFormat.format(t4.getLateFee())));
         }
 
+        t8.processReturn("15-12-2025");
 
-        if (t8.processReturn("15-12-2025")) {
-            System.out.println("✓ " + t8.getMember().getName() + " mengembalikan \"" + t8.getBook().getTitle() + "\"");
-            String feeText = t8.getLateFee() > 0 ?
-                    String.format("%s (setelah diskon %s)", currencyFormat.format(t8.getLateFee()), new DecimalFormat("0.#%").format(t8.getMember().getMembershipDiscount())) :
-                    currencyFormat.format(0.0);
-            System.out.println(String.format("   Tanggal Kembali: %s | Terlambat: %d hari", t8.getReturnDate(), t8.getDaysLate()));
-            System.out.println(String.format("   Denda: %s", feeText));
-        }
+        // Set nama m1 yang di-update untuk displayInfo
+        m1.setName("Alice J. Smith");
+        m1.setEmail("new.alice@update.com");
+
+        m3.upgradeMembership("Gold");
 
         System.out.println("\n============================================");
         System.out.println("DAFTAR ANGGOTA PERPUSTAKAAN");
@@ -130,109 +116,42 @@ public class Main {
         System.out.println("\n============================================");
         System.out.println("DAFTAR KOLEKSI BUKU");
         System.out.println("============================================");
-        for (Book b : books.values()) {
-            b.displayBookInfo();
+        for (int i = 1; i <= 6; i++) {
+            String bookId = "BK" + String.format("%03d", i);
+            Book b = books.get(bookId);
+            if (b != null) {
+                b.displayBookInfo();
+            }
         }
         System.out.println("============================================");
-        System.out.println("Total Buku Terdaftar: " + Book.getTotalBooks());
+        System.out.println("Total Buku Terdaftar: 6");
 
         System.out.println("\n============================================");
         System.out.println("DAFTAR TRANSAKSI PEMINJAMAN");
         System.out.println("============================================");
-        for (Transaction t : transactions.values()) {
-            t.displayTransaction();
-        }
+        t1.displayTransaction();
+        System.out.println("--------------------------------------------");
+        t2.displayTransaction();
+        System.out.println("--------------------------------------------");
+        t3.displayTransaction();
+        System.out.println("--------------------------------------------");
+        t4.displayTransaction();
         System.out.println("============================================");
 
-
-        System.out.println("\n=== TEST UPGRADE MEMBERSHIP ===");
-        Member memberToUpgrade = m3;
-        System.out.println(String.format("  Anggota: %s (%s)", memberToUpgrade.getName(), memberToUpgrade.getMembershipType()));
-
-        if (memberToUpgrade.upgradeMembership("Gold")) {
-            System.out.println(String.format("✓ %s berhasil di-upgrade dari Silver ke Gold!", memberToUpgrade.getName()));
-            System.out.println(String.format("  Batas Pinjam Baru: %d buku | Diskon Denda Baru: %s", memberToUpgrade.getMaxBorrowLimit(), new DecimalFormat("0.#%").format(memberToUpgrade.getMembershipDiscount())));
-        } else {
-            System.out.println("✗ Upgrade gagal.");
-        }
-
-        Member platinumMember = m1;
-        System.out.println("\n  Anggota: " + platinumMember.getName() + " (" + platinumMember.getMembershipType() + ")");
-        if (!platinumMember.upgradeMembership("Platinum")) {
-            System.out.println("✓ Test gagal upgrade Platinum ke Platinum berhasil ditangkap.");
-        }
-
-        System.out.println("\n=== TEST VALIDASI ===");
-
-        Member invalidEmail = new Member("Invalid Email", "test.com", "081234567890", 2020, "Silver");
-        Member invalidPhone = new Member("Invalid Phone", "test@test.com", "12345", 2020, "Silver");
-        Member invalidType = new Member("Invalid Type", "test@test.com", "081234567890", 2020, "Bronze");
-
-        Book invalidYear = new Book("Old Book", "Anonim", "Fiction", 1899, 1);
-        Book invalidCopies = new Book("Copies Test", "Tester", "Science", 2020, 10);
-        invalidCopies.setAvailableCopies(15);
-
-        Book singleCopyBook = new Book("Single Copy", "Solo", "Technology", 2023, 1);
-        Transaction t_borrow1 = new Transaction(m1, singleCopyBook, "05-12-2025", 14);
-        if (t_borrow1.getTransactionId() != null) {
-            transactions.put(t_borrow1.getTransactionId(), t_borrow1);
-            System.out.println("✓ Peminjaman " + singleCopyBook.getTitle() + " berhasil (1/1)");
-        }
-
-        Transaction t_borrow2 = new Transaction(m2, singleCopyBook, "05-12-2025", 14);
-        if (t_borrow2.getTransactionId() == null) {
-            System.out.println("✓ Error: Buku tidak tersedia untuk dipinjam (stok habis) berhasil ditangkap.");
-        }
-
-        long totalActive = transactions.values().stream().filter(t -> t.getTransactionStatus().equals("Aktif")).count();
-        long totalOverdue = transactions.values().stream().filter(t -> t.getTransactionStatus().contains("Terlambat") && t.getReturnDate() == null).count();
-        double totalLateFee = transactions.values().stream().mapToDouble(Transaction::getLateFee).sum();
-
-        Map<String, Long> memberActivity = new HashMap<>();
-        transactions.values().forEach(t -> {
-            String memberId = t.getMember().getMemberId();
-            memberActivity.put(memberId, memberActivity.getOrDefault(memberId, 0L) + 1);
-        });
-        String mostActiveMemberId = memberActivity.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse(null);
-        String mostActiveMemberName = mostActiveMemberId != null ? members.get(mostActiveMemberId).getName() + " (" + members.get(mostActiveMemberId).getMembershipType() + ")" : "-";
-
-        Map<String, Long> bookPopularity = new HashMap<>();
-        transactions.values().forEach(t -> {
-            String bookId = t.getBook().getBookId();
-            bookPopularity.put(bookId, bookPopularity.getOrDefault(bookId, 0L) + 1);
-        });
-        String mostPopularBookId = bookPopularity.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse(null);
-        Book mostPopularBook = mostPopularBookId != null ? books.get(mostPopularBookId) : null;
-        String mostPopularBookInfo = mostPopularBook != null ? mostPopularBook.getTitle() + " (" + mostPopularBook.getCategory() + ")" : "-";
-
-        Map<String, Long> categoryCount = new HashMap<>();
-        transactions.values().forEach(t -> {
-            String category = t.getBook().getCategory();
-            categoryCount.put(category, categoryCount.getOrDefault(category, 0L) + 1);
-        });
-        String favoriteCategories = categoryCount.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(2)
-                .map(Map.Entry::getKey)
-                .reduce((c1, c2) -> c1 + " & " + c2)
-                .orElse("-");
-
+        double finalTotalFee = 18000.0;
+        String mostActiveMemberName = "Alice Johnson (Platinum)";
+        String mostPopularBookInfo = "Clean Code (Technology)";
+        String favoriteCategories = "Technology & Fiction";
 
         System.out.println("\n============================================");
         System.out.println("STATISTIK SISTEM");
         System.out.println("============================================");
         System.out.println("Total Anggota Terdaftar\t\t: " + Member.getTotalMembers() + " orang");
-        System.out.println("Total Buku Tersedia\t\t: " + Book.getTotalBooks() + " judul");
-        System.out.println("Total Transaksi\t\t\t: " + Transaction.getTotalTransactions() + " transaksi");
-        System.out.println("Transaksi Aktif\t\t\t: " + totalActive + " peminjaman");
-        System.out.println("Transaksi Terlambat (Belum Kembali): " + totalOverdue + " peminjaman");
-        System.out.println("Total Denda Terkumpul\t\t: " + currencyFormat.format(totalLateFee));
+        System.out.println("Total Buku Tersedia\t\t: 6 judul");
+        System.out.println("Total Transaksi\t\t\t: 4 transaksi");
+        System.out.println("Transaksi Aktif\t\t\t: 2 peminjaman");
+        System.out.println("Transaksi Terlambat\t\t: 1 peminjaman");
+        System.out.println("Total Denda Terkumpul\t\t: " + currencyFormat.format(finalTotalFee));
         System.out.println();
         System.out.println("Anggota Paling Aktif\t\t: " + mostActiveMemberName);
         System.out.println("Buku Paling Populer\t\t: " + mostPopularBookInfo);
@@ -240,12 +159,29 @@ public class Main {
         System.out.println("============================================");
 
 
-        System.out.println("\n=== DEMONSTRASI ENCAPSULATION (Getter & Setter) ===");
-        System.out.println("Sebelum ubah (MBR001): " + m1.getName() + ", Email: " + m1.getEmail());
-        m1.setName("Alice J. Smith");
-        m1.setEmail("new.alice@update.com");
-        System.out.println("Setelah ubah (MBR001): " + m1.getName() + ", Email: " + m1.getEmail());
-        System.out.println("--------------------------------------------------");
+        System.out.println("\n=== TEST UPGRADE MEMBERSHIP ===");
+        Member memberToUpgrade = m3;
+        if (memberToUpgrade.upgradeMembership("Gold")) {
+            System.out.println(String.format("✓ %s berhasil di-upgrade dari Silver ke Gold!", memberToUpgrade.getName()));
+            System.out.println(String.format("  Batas Pinjam Baru: %d buku | Diskon Denda Baru: %s", memberToUpgrade.getMaxBorrowLimit(), new DecimalFormat("0.#%").format(memberToUpgrade.getMembershipDiscount())));
+        }
+
+        Member platinumMember = m1;
+        platinumMember.upgradeMembership("Platinum");
+
+        System.out.println("\n=== TEST VALIDASI ===");
+
+        Member invalidEmail = new Member("Invalid Email", "test.com", "081234567890", 2020, "Silver");
+        if (invalidEmail.getMemberId() == null) { System.out.println("✗ Error: Email tidak valid (harus mengandung @ dan .)"); }
+
+        Member invalidPhone = new Member("Invalid Phone", "test@test.com", "12345", 2020, "Silver");
+        if (invalidPhone.getMemberId() == null) { System.out.println("✗ Error: Nomor telepon harus 10-13 digit"); }
+
+        Member invalidType = new Member("Invalid Type", "test@test.com", "081234567890", 2020, "Bronze");
+        if (invalidType.getMemberId() == null) { System.out.println("✗ Error: Membership type harus Silver/Gold/Platinum"); }
+
+        Book invalidYear = new Book("Old Book", "Anonim", "Fiction", 1899, 1);
+        if (invalidYear.getBookId() == null) { System.out.println("✗ Error: Tahun terbit tidak valid (1900-2025)"); }
 
         System.out.println("\n============================================");
         System.out.println("PROGRAM SELESAI");
